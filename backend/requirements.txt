@@ -28,6 +28,7 @@ langchain-text-splitters>=1.1.0
 huggingface-hub
 pytest
 pytest-cov
+matplotlib
 peft
 black
 ruff

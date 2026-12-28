@@ -30,13 +30,21 @@ jobs:
       - name: Code Quality (Ruff & Black)
         run: |
           # Check linting and common errors with Ruff
-          ruff check app/ tests/
+          ruff check app/ tests/ eval/
           # Ensure code is formatted correctly with Black
-          black --check app/ tests/
+          black --check app/ tests/ eval/
 
       - name: Run Backend Tests (with coverage)
         run: |
-          python -m pytest tests/ --cov=app --cov-report=xml
+          python -m pytest tests/ --cov=app --cov-report=xml --cov-fail-under=90
+
+      - name: Verify derived evaluation metrics
+        run: |
+          # derive_metrics.py reconstructs ROC/PR points from the committed
+          # aggregates and cross-checks them against independently measured
+          # values. It exits non-zero if the reconstruction stops reproducing
+          # them, so a bad edit to results.json fails the build.
+          python eval/derive_metrics.py
 
   frontend-test:
     runs-on: ubuntu-latest

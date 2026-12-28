@@ -76,7 +76,10 @@ testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 88
-extend-exclude = ["notebook"]
+# Notebooks are excluded everywhere, not just under notebook/: ruff lints .ipynb
+# by default, and notebook cells legitimately use a denser style (grouped imports,
+# short-lived names) that the rules here would flag on every cell.
+extend-exclude = ["notebook", "*.ipynb"]
 
 [tool.ruff.lint]
 select = ["E", "F"]

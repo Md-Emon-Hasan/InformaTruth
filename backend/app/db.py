@@ -30,6 +30,13 @@ _ANALYSIS_RESULT_MIGRATIONS = [
     ("review_status", "VARCHAR NOT NULL DEFAULT 'none'"),
     ("human_verdict", "VARCHAR"),
     ("reviewed_at", "DATETIME"),
+    # Operational telemetry - nullable on purpose, so rows written before these
+    # existed stay NULL and are skipped by the aggregates rather than read as 0.
+    ("duration_ms", "FLOAT"),
+    ("fallback_used", "BOOLEAN"),
+    ("guardrail_violation_count", "INTEGER"),
+    ("hallucination_risk", "VARCHAR"),
+    ("degraded", "BOOLEAN"),
 ]
 
 

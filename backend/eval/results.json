@@ -1,0 +1,141 @@
+{
+  "_meta": {
+    "description": "Aggregate evaluation results for the fine-tuned LIAR RoBERTa classifier, recovered verbatim from the executed outputs of notebook/Experiment.ipynb.",
+    "provenance": "notebook/Experiment.ipynb (executed on Colab, Tesla T4)",
+    "why_this_file_exists": "The notebook wrote its results.json to the Colab path /content/liar-roberta, which never reached the repository. Per-sample predictions (p_fake, y_pred) were never persisted at all. This file is the committed single source of truth for every number quoted in README.md.",
+    "all_values": "measured - copied from notebook output, not recomputed",
+    "test_split_only": true
+  },
+
+  "dataset": {
+    "name": "LIAR",
+    "source": "hub:ucsbnlp/liar",
+    "task": "binary fake-news detection (6-class LIAR collapsed to 2)",
+    "label_map": {
+      "true": 0, "mostly-true": 0,
+      "half-true": 1, "barely-true": 1, "false": 1, "pants-fire": 1
+    },
+    "class_index": {"0": "REAL", "1": "FAKE"},
+    "splits": {
+      "train":      {"n": 10269, "real": 3649, "fake": 6620},
+      "validation": {"n": 1284,  "real": 420,  "fake": 864},
+      "test":       {"n": 1283,  "real": 460,  "fake": 823}
+    }
+  },
+
+  "baselines": {
+    "majority_class": {
+      "accuracy": 0.6415, "macro_f1": 0.3908,
+      "f1_fake": 0.7816, "precision_fake": 0.6415, "recall_fake": 1.0,
+      "roc_auc": null
+    },
+    "tfidf_logreg": {
+      "accuracy": 0.6220, "macro_f1": 0.6025,
+      "f1_fake": 0.6905, "precision_fake": 0.7272, "recall_fake": 0.6574,
+      "roc_auc": 0.6496, "fit_seconds": 1.8
+    }
+  },
+
+  "model": {
+    "name": "liar-roberta",
+    "accuracy": 0.6446, "macro_f1": 0.6351,
+    "f1_fake": 0.6940, "precision_fake": 0.7751, "recall_fake": 0.6282,
+    "roc_auc": 0.6959
+  },
+
+  "confusion_matrix": {
+    "rows": "true", "cols": "predicted", "order": ["REAL", "FAKE"],
+    "matrix": [[310, 150], [306, 517]],
+    "tn": 310, "fp": 150, "fn": 306, "tp": 517
+  },
+
+  "classification_report": {
+    "REAL":         {"precision": 0.5032, "recall": 0.6739, "f1": 0.5762, "support": 460},
+    "FAKE":         {"precision": 0.7751, "recall": 0.6282, "f1": 0.6940, "support": 823},
+    "accuracy":     0.6446,
+    "macro_avg":    {"precision": 0.6392, "recall": 0.6511, "f1": 0.6351, "support": 1283},
+    "weighted_avg": {"precision": 0.6776, "recall": 0.6446, "f1": 0.6517, "support": 1283}
+  },
+
+  "per_class": [
+    {"liar_class": "false",       "binary": "FAKE", "n": 250, "accuracy": 0.6520, "mean_p_fake": 0.5863},
+    {"liar_class": "half-true",   "binary": "FAKE", "n": 267, "accuracy": 0.5318, "mean_p_fake": 0.5341},
+    {"liar_class": "mostly-true", "binary": "REAL", "n": 249, "accuracy": 0.6627, "mean_p_fake": 0.4559},
+    {"liar_class": "true",        "binary": "REAL", "n": 211, "accuracy": 0.6872, "mean_p_fake": 0.4489},
+    {"liar_class": "barely-true", "binary": "FAKE", "n": 214, "accuracy": 0.6682, "mean_p_fake": 0.5945},
+    {"liar_class": "pants-fire",  "binary": "FAKE", "n": 92,  "accuracy": 0.7500, "mean_p_fake": 0.6390}
+  ],
+
+  "threshold_sweep": {
+    "_note": "Positive class = FAKE. flagged_rate is the share of the 1283 test rows predicted FAKE at that threshold.",
+    "best_f1_threshold": 0.25,
+    "rows": [
+      {"threshold": 0.05, "precision": 0.641, "recall": 1.000, "f1": 0.782, "accuracy": 0.641, "flagged_rate": 1.000},
+      {"threshold": 0.10, "precision": 0.641, "recall": 1.000, "f1": 0.782, "accuracy": 0.641, "flagged_rate": 1.000},
+      {"threshold": 0.15, "precision": 0.641, "recall": 1.000, "f1": 0.782, "accuracy": 0.641, "flagged_rate": 1.000},
+      {"threshold": 0.20, "precision": 0.642, "recall": 1.000, "f1": 0.782, "accuracy": 0.642, "flagged_rate": 0.999},
+      {"threshold": 0.25, "precision": 0.649, "recall": 0.991, "f1": 0.785, "accuracy": 0.651, "flagged_rate": 0.980},
+      {"threshold": 0.30, "precision": 0.669, "recall": 0.939, "f1": 0.782, "accuracy": 0.663, "flagged_rate": 0.900},
+      {"threshold": 0.35, "precision": 0.706, "recall": 0.857, "f1": 0.774, "accuracy": 0.679, "flagged_rate": 0.779},
+      {"threshold": 0.40, "precision": 0.733, "recall": 0.785, "f1": 0.758, "accuracy": 0.679, "flagged_rate": 0.687},
+      {"threshold": 0.45, "precision": 0.746, "recall": 0.697, "f1": 0.721, "accuracy": 0.654, "flagged_rate": 0.599},
+      {"threshold": 0.50, "precision": 0.775, "recall": 0.628, "f1": 0.694, "accuracy": 0.645, "flagged_rate": 0.520},
+      {"threshold": 0.55, "precision": 0.784, "recall": 0.550, "f1": 0.647, "accuracy": 0.614, "flagged_rate": 0.451},
+      {"threshold": 0.60, "precision": 0.796, "recall": 0.485, "f1": 0.603, "accuracy": 0.590, "flagged_rate": 0.390},
+      {"threshold": 0.65, "precision": 0.811, "recall": 0.385, "f1": 0.522, "accuracy": 0.548, "flagged_rate": 0.305},
+      {"threshold": 0.70, "precision": 0.835, "recall": 0.301, "f1": 0.443, "accuracy": 0.514, "flagged_rate": 0.231},
+      {"threshold": 0.75, "precision": 0.856, "recall": 0.210, "f1": 0.338, "accuracy": 0.471, "flagged_rate": 0.157},
+      {"threshold": 0.80, "precision": 0.884, "recall": 0.139, "f1": 0.239, "accuracy": 0.436, "flagged_rate": 0.101},
+      {"threshold": 0.85, "precision": 0.873, "recall": 0.067, "f1": 0.124, "accuracy": 0.395, "flagged_rate": 0.049},
+      {"threshold": 0.90, "precision": 1.000, "recall": 0.015, "f1": 0.029, "accuracy": 0.368, "flagged_rate": 0.009},
+      {"threshold": 0.95, "precision": 0.000, "recall": 0.000, "f1": 0.000, "accuracy": 0.359, "flagged_rate": 0.000}
+    ]
+  },
+
+  "calibration": {
+    "expected_calibration_error": 0.0425,
+    "n_bins": 10,
+    "direction": "overconfident (reliability curve below the diagonal)",
+    "bin_points_available": false,
+    "bin_points_note": "The per-bin (confidence, accuracy) pairs were computed in the notebook but never printed, so the reliability curve cannot be redrawn without re-running inference."
+  },
+
+  "errors": {
+    "total": 456,
+    "real_flagged_as_fake": 150,
+    "fake_let_through": 306,
+    "most_confident_mistakes": [
+      {"liar_class": "true",        "true": "REAL", "pred": "FAKE", "confidence": 0.90, "statement": "Obama has more czars than the Romanovs."},
+      {"liar_class": "true",        "true": "REAL", "pred": "FAKE", "confidence": 0.88, "statement": "The words subhuman mongrel, which Ted Nugent called President Barack Obama, were used by the Nazis to justify ..."},
+      {"liar_class": "mostly-true", "true": "REAL", "pred": "FAKE", "confidence": 0.88, "statement": "Obama-Nelson economic record: Job creation ... at slowest post-recession rate since Great Depression."},
+      {"liar_class": "mostly-true", "true": "REAL", "pred": "FAKE", "confidence": 0.87, "statement": "The Obama administration is refusing to directly arm the Kurds."},
+      {"liar_class": "true",        "true": "REAL", "pred": "FAKE", "confidence": 0.87, "statement": "On federal stimulus money for expanding rail service."},
+      {"liar_class": "mostly-true", "true": "REAL", "pred": "FAKE", "confidence": 0.87, "statement": "Says Barack Obamas comments indicate he believes in redistribution of wealth."}
+    ]
+  },
+
+  "training": {
+    "base_model": "roberta-base",
+    "parameters": "125M",
+    "objective": "class-weighted cross-entropy",
+    "class_counts": [3649, 6620],
+    "class_weights": [1.407, 0.776],
+    "max_length": 128,
+    "learning_rate": 2e-05,
+    "optimizer": "AdamW",
+    "warmup_ratio_requested": 0.1,
+    "warmup_ratio_applied": false,
+    "warmup_note": "transformers 5.19.0 did not accept warmup_ratio (nor evaluation_strategy) and silently skipped both, so the run used the default linear schedule with no warmup.",
+    "batch_size": 16,
+    "epochs": 3,
+    "total_steps": 1926,
+    "weight_decay": 0.01,
+    "seed": 42,
+    "best_checkpoint_metric": "validation macro_f1",
+    "hardware": "Tesla T4 (15360 MiB)",
+    "transformers_version": "5.19.0",
+    "datasets_version": "2.21.0",
+    "seed_variance_runs": null,
+    "seed_variance_note": "RUN_SEED_VARIANCE was False in the notebook, so the multi-seed run never executed and no confidence intervals exist."
+  }
+}

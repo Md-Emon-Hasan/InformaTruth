@@ -1,9 +1,9 @@
 # InformaTruth: AI-Driven News Authenticity Analyzer
-[![CI/CD](https://github.com/Md-Emon-Hasan/InformaTruth/actions/workflows/main.yml/badge.svg)](https://github.com/Md-Emon-Hasan/InformaTruth/actions) [![Python](https://img.shields.io/badge/python-3.11-blue)](https://python.org) [![PyTorch](https://img.shields.io/badge/PyTorch-%23EE4C2C.svg?style=flat&logo=PyTorch&logoColor=white)](https://pytorch.org/) [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Transformers-blue)](https://huggingface.co/) [![LangChain](https://img.shields.io/badge/LangChain-1C3C3C?style=flat&logo=langchain&logoColor=white)](https://python.langchain.com/) [![scikit-learn](https://img.shields.io/badge/scikit--learn-%23F7931E.svg?style=flat&logo=scikit-learn&logoColor=white)](https://scikit-learn.org/) [![Pandas](https://img.shields.io/badge/pandas-%23150458.svg?style=flat&logo=pandas&logoColor=white)](https://pandas.pydata.org/) [![FastAPI](https://img.shields.io/badge/FastAPI-005571?style=flat&logo=fastapi)](https://fastapi.tiangolo.com) [![Docker](https://img.shields.io/badge/docker-%230db7ed.svg?style=flat&logo=docker&logoColor=white)](https://www.docker.com/) ![React](https://img.shields.io/badge/react-%2320232a.svg?style=flat&logo=react&logoColor=%2361DAFB) ![Tailwind CSS](https://img.shields.io/badge/tailwindcss-%2338B2AC.svg?style=flat&logo=tailwind-css&logoColor=white)
+[![CI/CD](https://github.com/Md-Emon-Hasan/InformaTruth/actions/workflows/main.yml/badge.svg)](https://github.com/Md-Emon-Hasan/InformaTruth/actions) [![Tests](https://img.shields.io/badge/tests-207%20passing-brightgreen)](#professional-testing--quality) [![Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen)](#professional-testing--quality) [![Python](https://img.shields.io/badge/python-3.11-blue)](https://python.org) [![PyTorch](https://img.shields.io/badge/PyTorch-%23EE4C2C.svg?style=flat&logo=PyTorch&logoColor=white)](https://pytorch.org/) [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Transformers-blue)](https://huggingface.co/) [![LangChain](https://img.shields.io/badge/LangChain-1C3C3C?style=flat&logo=langchain&logoColor=white)](https://python.langchain.com/) [![scikit-learn](https://img.shields.io/badge/scikit--learn-%23F7931E.svg?style=flat&logo=scikit-learn&logoColor=white)](https://scikit-learn.org/) [![Pandas](https://img.shields.io/badge/pandas-%23150458.svg?style=flat&logo=pandas&logoColor=white)](https://pandas.pydata.org/) [![FastAPI](https://img.shields.io/badge/FastAPI-005571?style=flat&logo=fastapi)](https://fastapi.tiangolo.com) [![Docker](https://img.shields.io/badge/docker-%230db7ed.svg?style=flat&logo=docker&logoColor=white)](https://www.docker.com/) ![React](https://img.shields.io/badge/react-%2320232a.svg?style=flat&logo=react&logoColor=%2361DAFB) ![Tailwind CSS](https://img.shields.io/badge/tailwindcss-%2338B2AC.svg?style=flat&logo=tailwind-css&logoColor=white)
 
 InformaTruth is an end-to-end AI-powered multi-agent fact-checking system that automatically verifies news articles, PDFs, and web content. It leverages RoBERTa fine-tuning, LangGraph orchestration, and a DuckDuckGo fallback retrieval agent to deliver context-aware verification. The system features a modular multi-agent architecture - `Planner`, `InputHandler`, `Router`, `Executor`, and `FallbackSearch` - each a distinct LangGraph node.
 
-On top of the core pipeline, InformaTruth adds four production-hardening layers: **prompt-injection & output guardrails**, **heuristic hallucination-risk detection** (reusing FLAN-T5, no extra model), **parallelised fallback search** for lower latency on retries, and a **human-in-the-loop review queue** for flagged results. On the LIAR test split the classifier reaches **64.46% accuracy and 0.6351 macro-F1**, ahead of a TF-IDF + logistic-regression baseline trained on the same data (0.6025 macro-F1) (see [Model Performance](#model-performance) below). Designed for real-world deployment, InformaTruth includes a React + Vite + Tailwind CSS responsive UI, FastAPI endpoints, Dockerized containers, and a CI/CD pipeline.
+On top of the core pipeline, InformaTruth adds four production-hardening layers: **prompt-injection & output guardrails**, **heuristic hallucination-risk detection** (reusing FLAN-T5, no extra model), **parallelised fallback search** for lower latency on retries, and a **human-in-the-loop review queue** for flagged results. On the LIAR test split the classifier reaches **0.6959 ROC AUC**, ahead of a TF-IDF + logistic-regression baseline trained on the same data (0.6496) - a modest signal on a hard task, with MCC 0.29 (see [Model Performance](#model-performance) below). Designed for real-world deployment, InformaTruth includes a React + Vite + Tailwind CSS responsive UI, FastAPI endpoints, Dockerized containers, and a CI/CD pipeline.
 
 ---
 
@@ -120,7 +120,14 @@ On top of the core pipeline, InformaTruth adds four production-hardening layers:
 
 ## Model Performance
 
-Every number below comes from the single fine-tuning run that produced the released weights, evaluated on the held-out LIAR test split.
+Evaluated on the held-out LIAR test split: 1283 statements, 460 Real / 823 Fake. Every figure is reproducible from [`backend/eval/`](backend/eval/), which also documents how each one was obtained.
+
+LIAR's six truthfulness labels are collapsed into two, so `Fake` is a derived class - and note that `half-true` lands on the fake side:
+
+| LIAR label | Binary target |
+|---|---|
+| `true`, `mostly-true` | Real (`0`) |
+| `half-true`, `barely-true`, `false`, `pants-fire` | **Fake (`1`)** |
 
 ### Results
 
@@ -130,30 +137,32 @@ Every number below comes from the single fine-tuning run that produced the relea
 | TF-IDF + LogReg | 0.6220 | 0.6025 | 0.6905 | 0.7272 | 0.6574 | 0.6496 |
 | **RoBERTa (this model)** | **0.6446** | **0.6351** | **0.6940** | **0.7751** | **0.6282** | **0.6959** |
 
-The majority-class row is there on purpose: accuracy alone says very little on this dataset, since always answering `Fake` already scores 0.6415. The real gain over the TF-IDF baseline shows up in macro-F1 and ROC AUC, not in headline accuracy.
+Accuracy says almost nothing on this split - always answering `Fake` already scores 0.6415. The gain over TF-IDF shows up in macro-F1 and ROC AUC, and the imbalance-aware metrics put it in perspective:
 
-The binary collapse leaves the data imbalanced - 460 Real against 823 Fake in the test split - so training used class-weighted cross-entropy and the checkpoint was chosen on macro-F1 rather than accuracy.
+| MCC | Cohen's kappa | Balanced accuracy | Youden's J | PR AUC |
+|---|---|---|---|---|
+| **0.2900** | **0.2811** | 0.6511 | 0.3021 | ~0.781 |
 
-At the default 0.5 cutoff the model is precision-leaning on the fake class (0.7751 precision against 0.6282 recall): when it flags something as fake it is usually right, but a sizeable share of fake statements still get through.
+MCC and kappa read 0 for a coin flip and 1 for a perfect classifier, so ~0.29 is a real but modest signal. The PR AUC looks strong until you note the no-skill baseline is 0.6415 - the lift is **+0.14**, not 0.78.
 
-### Where it succeeds and fails
+Training used class-weighted cross-entropy and selected the checkpoint on macro-F1 rather than accuracy.
 
-Accuracy across the six original LIAR classes, before the binary collapse:
+### Where it fails
+
+Accuracy across the six original classes, before the binary collapse:
 
 | LIAR class | Mapped to | n | Accuracy | Mean P(Fake) |
 |---|---|---|---|---|
+| `pants-fire` | Fake | 92 | 0.750 | 0.639 |
 | `false` | Fake | 250 | 0.652 | 0.586 |
+| `barely-true` | Fake | 214 | 0.668 | 0.594 |
 | `half-true` | Fake | 267 | 0.532 | 0.534 |
 | `mostly-true` | Real | 249 | 0.663 | 0.456 |
 | `true` | Real | 211 | 0.687 | 0.449 |
-| `barely-true` | Fake | 214 | 0.668 | 0.594 |
-| `pants-fire` | Fake | 92 | 0.750 | 0.639 |
 
-The ends of the scale are separable; the middle is not. `half-true` and `mostly-true` differ by an editorial judgement that is largely unrecoverable from 18 words of text, and the model's mean probabilities on those two classes (0.534 and 0.456) sit right on the decision boundary.
+The ends of the scale separate; the middle does not. `half-true` and `mostly-true` sit right on the decision boundary at 0.534 and 0.456 - they differ by an editorial judgement that 18 words of text rarely carry. Of 456 errors, 150 are real statements flagged fake and 306 are fake statements let through. Macro-F1 also drops to 0.5659 on the 580 Republican-attributed statements, against 0.6317 for the unaffiliated group.
 
-Of 456 errors, 150 are real statements flagged as fake and 306 are fake statements let through.
-
-### Most confident mistakes
+The most confident mistakes show what the model is keying on:
 
 | LIAR class | True | Predicted | Confidence | Statement |
 |---|---|---|---|---|
@@ -161,27 +170,26 @@ Of 456 errors, 150 are real statements flagged as fake and 306 are fake statemen
 | `true` | Real | Fake | 0.88 | The words subhuman mongrel, which Ted Nugent called President Barack Obama, were used by the Na… |
 | `mostly-true` | Real | Fake | 0.88 | Obama-Nelson economic record: Job creation … at slowest post-recession rate since Great Depre… |
 
-Each of these is a true statement written in a rhetorically charged register - the model is reading style, not evidence.
+All three are true statements written in a rhetorically charged register - the model is reading style, not evidence. The confidence score is overconfident as well: expected calibration error is **0.042** over 10 bins with the reliability curve below the diagonal, so treat it as a ranking signal rather than a probability.
 
 ### Choosing a threshold
 
-`P(Fake)` is exposed, so the 0.5 cutoff is a starting point rather than a verdict:
+> **These thresholds describe the original training run, not the adapter shipped here.** The shipped weights rank statements the same way (ROC AUC 0.6984 against 0.6959) but sit on a different probability scale: their equivalent of the 0.50 row below is **0.68**. Since [`classifier.py`](backend/app/models/classifier.py) labels with `argmax`, the deployed system flags 82.5% of statements fake rather than 52.0%.
 
-| Threshold | Precision (Fake) | Recall (Fake) | F1 | Share flagged |
-|---|---|---|---|---|
-| 0.20 | 0.642 | 1.000 | 0.782 | 99.9% |
-| 0.30 | 0.669 | 0.939 | 0.782 | 90.0% |
-| 0.40 | 0.733 | 0.785 | 0.758 | 68.7% |
-| 0.50 | 0.775 | 0.628 | 0.694 | 52.0% |
-| 0.60 | 0.796 | 0.485 | 0.603 | 39.0% |
-| 0.70 | 0.835 | 0.301 | 0.443 | 23.1% |
-| 0.80 | 0.884 | 0.139 | 0.239 | 10.1% |
+`P(Fake)` is exposed, so the cutoff is a product decision rather than a fixed property of the model:
 
-F1 peaks around 0.30-0.40 rather than at the default 0.50. At threshold 0.65 precision reaches 0.811, with recall falling to 0.385.
+| Threshold | Precision (Fake) | Recall (Fake) | F1 | Share flagged | FPR |
+|---|---|---|---|---|---|
+| 0.25 | 0.649 | 0.991 | 0.785 | 98.0% | 0.960 |
+| 0.30 | 0.669 | 0.939 | 0.782 | 90.0% | 0.830 |
+| 0.35 | 0.706 | 0.857 | 0.774 | 77.9% | 0.639 |
+| 0.40 | 0.733 | 0.785 | 0.758 | 68.7% | 0.512 |
+| 0.50 | 0.775 | 0.628 | 0.694 | 52.0% | 0.327 |
+| 0.60 | 0.796 | 0.485 | 0.603 | 39.0% | 0.220 |
+| 0.70 | 0.835 | 0.301 | 0.443 | 23.1% | 0.106 |
+| 0.80 | 0.884 | 0.139 | 0.239 | 10.1% | 0.033 |
 
-### Is the confidence meaningful?
-
-Expected calibration error is **0.042** over 10 bins, with the reliability curve below the diagonal - the model is overconfident, so when it says 0.9 it is right less often than 90% of the time. Treat the score as a ranking signal, not as a probability of being lied to.
+F1 peaks at 0.30-0.40 rather than at the default 0.50, but the false-positive column is the one a deployment turns on: catching 90% of fake statements means wrongly flagging **83% of real ones**. No operating point here is both high-recall and usable, which is why low-confidence results go to the human review queue instead of being acted on.
 
 ### Training setup
 
@@ -190,29 +198,38 @@ Expected calibration error is **0.042** over 10 bins, with the reliability curve
 | Base model | `roberta-base`, 125M parameters, all trained |
 | Objective | Class-weighted cross-entropy (weights 1.41, 0.78) |
 | Max length | 128 tokens |
-| Learning rate | 2e-5, AdamW, 10% warmup |
-| Batch size | 16 |
+| Learning rate | 2e-5, AdamW, linear schedule, no warmup |
+| Batch size | 16, 1926 total steps |
 | Epochs | 3, best checkpoint by validation macro-F1 |
 | Weight decay | 0.01 |
-| Seed | 42 |
+| Seed | 42, single run - no seed variance measured |
 | Hardware | Tesla T4 |
 
-Statement length in the training set is a median of 22 tokens with a 95th percentile of 40, so the 128-token window truncates almost nothing.
+A 10% warmup ratio was requested but **not applied** - transformers 5.19.0 silently skipped `warmup_ratio` and `evaluation_strategy`. Statement length is a median 22 tokens (p95 40), so the 128-token window truncates almost nothing.
 
-### LIAR Label Mapping
+---
 
-The LIAR dataset's six original truthfulness labels are collapsed into the binary target the classifier is actually trained on, per `backend/train/data_loader.py`:
+## Production Monitoring
 
-| LIAR Label    | Binary Target |
-| ------------- | ------------- |
-| `mostly-true` | Real (`0`)    |
-| `true`        | Real (`0`)    |
-| `pants-fire`  | Fake (`1`)    |
-| `false`       | Fake (`1`)    |
-| `barely-true` | Fake (`1`)    |
-| `half-true`   | Fake (`1`)    |
+`GET /api/stats` reports what the pipeline measures while serving:
 
-`Precision (Fake)` / `Recall (Fake)` in the tables above refer to this derived positive class (`1`) - note that `half-true` is grouped with the fake side of the split, not the real side.
+| Block | Reports |
+|---|---|
+| `latency_ms` | p50 / p95 / p99 / max, with sample size |
+| `reliability` | fallback, degraded, guardrail-violation and escalation rates |
+| `hallucination_risk` | low / medium / high / unknown distribution |
+| `drift` | Population Stability Index on prediction confidence, last 7 days against the 7 before |
+| `cache_savings` | hit rate per layer and share of work avoided |
+| `review_queue` | pending, reviewed, raw agreement, Cohen's kappa, time-to-review percentiles |
+
+Missing measurements report `null` rather than `0`, and every rate carries its own denominator. Drift and agreement run off stored predictions, so they keep working when the model is unavailable.
+
+To populate the panels locally instead of waiting for traffic:
+
+```bash
+python scripts/seed_demo_data.py --yes     # synthetic rows, each prefixed [DEMO]
+python scripts/seed_demo_data.py --clear   # remove them again
+```
 
 ---
 
@@ -245,10 +262,19 @@ InformaTruth/
 │   │   │   ├── guardrails.py         # Prompt-injection sanitisation + output safety checks (Phase 1)
 │   │   │   ├── hallucination.py      # Hallucination-risk signals, reuses FLAN-T5 (Phase 2)
 │   │   │   ├── logger.py
+│   │   │   ├── metrics.py           # Latency percentiles, PSI drift, Cohen's kappa
 │   │   │   ├── results.py
 │   │   │   └── validation.py         # Text/URL/PDF input validation
 │   │   ├── db.py                     # Database connection, setup, and column migration
 │   │   └── main.py                   # FastAPI entry point
+│   ├── eval/                         # Evaluation - committed results, no model needed
+│   │   ├── assets/                   # Generated charts used in this README
+│   │   ├── README.md                 # Provenance of every published number
+│   │   ├── results.json              # Measured aggregates from the fine-tuning run
+│   │   ├── derive_metrics.py         # MCC, kappa, ROC/PR reconstruction, self-checks
+│   │   ├── make_charts.py            # Regenerates the charts
+│   │   ├── regenerate_predictions.py # The one script that needs model weights
+│   │   └── regenerate_predictions_colab.ipynb  # Same run on a free Colab/Kaggle GPU
 │   ├── liar_dataset/                 # Raw LIAR TSV splits
 │   │   └── valid.tsv
 │   ├── logs/                         # Application Logs
@@ -256,8 +282,9 @@ InformaTruth/
 │   ├── news/                         # Sample Data
 │   │   └── news.pdf
 │   ├── scripts/
-│   │   └── benchmark_fallback_search.py  # Sequential vs. concurrent search benchmark (Phase 3)
-│   ├── tests/                        # Backend Tests (173 tests, 100% statement/branch coverage)
+│   │   ├── benchmark_fallback_search.py  # Sequential vs. concurrent search benchmark (Phase 3)
+│   │   └── seed_demo_data.py         # Synthetic rows for a local /api/stats demo
+│   ├── tests/                        # Backend Tests (207 tests, 100% statement/branch coverage)
 │   │   ├── conftest.py
 │   │   ├── test_agents.py
 │   │   ├── test_api.py
@@ -442,7 +469,7 @@ python -m pytest tests/ --cov=app --cov-branch --cov-report=term-missing
 | GET    | `/api/stats`      | Aggregate statistics over the analysis log, including review-queue counts and model-vs-human agreement rate | 60/minute | Not cached, but includes live `cache_stats()` in the response           |
 | GET    | `/api/model-info` | Static model/config metadata                                       | Unlimited                  | Not cached (trivially cheap to compute)                                 |
 
-All limits are configurable via environment variables and disabled entirely when `RATE_LIMIT_ENABLED=false`. See [Configuration](#configuration) below for the full list of config variables.
+All limits are configurable via environment variables and disabled entirely when `RATE_LIMIT_ENABLED=false`. The full list lives in [`backend/config.py`](backend/config.py).
 
 ---
 
@@ -469,7 +496,9 @@ black app/ tests/
 
 ### 3. Backend Test Suite
 
-173 tests, 100% statement and 100% branch coverage (`pytest --cov=app --cov-branch --cov-report=term-missing`). No `# pragma: no cover` markers were needed.
+207 tests, 100% statement and 100% branch coverage (`pytest --cov=app --cov-branch --cov-report=term-missing`). No `# pragma: no cover` markers were needed.
+
+CI additionally runs `eval/derive_metrics.py`, whose self-checks fail the build if the published evaluation numbers stop reconciling with the committed aggregates.
 
 ---
 
@@ -478,6 +507,10 @@ black app/ tests/
 - **The classifier is stylistic, not evidence-based.** 
 - **Hallucination-risk thresholds are unvalidated heuristics.**
 - **The grounding heuristic is a capitalised-token proxy, not NER.**
+- **No operating point is both high-recall and usable.** Catching 90% of fake statements costs an 83% false-positive rate on real ones. The model is a ranking signal for human review, not an autonomous filter.
+- **The deployed cutoff is wrong.** `argmax` is a 0.50 threshold, but the shipped adapter's equivalent of the published operating point is 0.68 - so the live system flags 82.5% of statements fake rather than 52.0%.
+- **Single training run, no error bars.** Seed variance was never measured, so nothing from the original run carries a confidence interval.
+- **Accuracy is noticeably worse on Republican-attributed statements.** Macro-F1 is 0.5659 over 580 of them, against 0.6317 for the unaffiliated group - the headline number hides that gap.
 
 ---
 

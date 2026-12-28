@@ -18,3 +18,14 @@ class AnalysisResult(SQLModel, table=True):
     review_status: str = Field(default="none")  # "none" | "pending" | "reviewed"
     human_verdict: Optional[str] = Field(default=None)
     reviewed_at: Optional[datetime] = Field(default=None)
+
+    # Operational telemetry. The graph already computes all of this per request
+    # (see AgentState); persisting it is what makes /api/stats able to report
+    # latency percentiles, fallback rate and guardrail rate instead of only
+    # counts. All nullable: rows written before these columns existed keep NULL,
+    # which the aggregates skip rather than counting as zero.
+    duration_ms: Optional[float] = Field(default=None)
+    fallback_used: Optional[bool] = Field(default=None)
+    guardrail_violation_count: Optional[int] = Field(default=None)
+    hallucination_risk: Optional[str] = Field(default=None, index=True)
+    degraded: Optional[bool] = Field(default=None)

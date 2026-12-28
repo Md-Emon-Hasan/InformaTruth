@@ -1,4 +1,5 @@
 import logging
+import time
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from typing import List, Optional
@@ -21,6 +22,14 @@ from app.models.classifier import Classifier
 from app.graph.builder import PipelineBuilder
 from app.utils.logger import setup_logging
 from app.utils.cache import cache_stats
+from app.utils.metrics import (
+    cache_savings,
+    cohens_kappa,
+    distribution,
+    latency_summary,
+    psi,
+    rate,
+)
 from app.utils.validation import ContentValidationError, validate_text
 from app.db import create_db_and_tables, get_session
 from app.models.db import AnalysisResult
@@ -147,6 +156,7 @@ def _persist_analysis(
     confidence: float,
     explanation: str,
     needs_review: bool,
+    telemetry: dict,
     session: Session,
 ) -> None:
     try:
@@ -158,6 +168,13 @@ def _persist_analysis(
             explanation=explanation,
             needs_review=needs_review,
             review_status="pending" if needs_review else "none",
+            # The graph already produced all of this while handling the request;
+            # storing it is what lets /api/stats report rates and percentiles.
+            duration_ms=telemetry.get("duration_ms"),
+            fallback_used=telemetry.get("fallback_used"),
+            guardrail_violation_count=telemetry.get("guardrail_violation_count"),
+            hallucination_risk=telemetry.get("hallucination_risk"),
+            degraded=telemetry.get("degraded"),
         )
         session.add(db_entry)
         session.commit()
@@ -275,9 +292,11 @@ def analyze(
 
     try:
         logger.info(f"Analyzing input type: {payload.inputType}")
+        started = time.perf_counter()
         result = pipeline.invoke(
             {"input_type": payload.inputType, "value": payload.content}
         )
+        duration_ms = (time.perf_counter() - started) * 1000
 
         if not result.get("label"):
             error_message = result.get("error", "Classification failed.")
@@ -328,6 +347,13 @@ def analyze(
             float(result["confidence"]),
             result["explanation"],
             needs_review,
+            {
+                "duration_ms": round(duration_ms, 2),
+                "fallback_used": bool(result.get("fallback_used")),
+                "guardrail_violation_count": len(guardrail_violations),
+                "hallucination_risk": hallucination_risk,
+                "degraded": bool(degraded_components),
+            },
             session,
         )
 
@@ -456,7 +482,24 @@ def get_stats(request: Request, session: Session = Depends(get_session)):
             "avg_confidence": 0,
             "daily_counts": [],
             "cache_stats": cache_stats(),
-            "review_queue": {"pending": 0, "reviewed": 0, "agreement_rate": None},
+            "cache_savings": cache_savings(cache_stats()),
+            "latency_ms": latency_summary([]),
+            "reliability": {
+                "fallback_rate": None,
+                "degraded_rate": None,
+                "guardrail_violation_rate": None,
+                "escalation_rate": None,
+                "measured_over": 0,
+            },
+            "hallucination_risk": {},
+            "drift": None,
+            "review_queue": {
+                "pending": 0,
+                "reviewed": 0,
+                "agreement_rate": None,
+                "cohens_kappa": None,
+                "time_to_review_ms": latency_summary([]),
+            },
         }
 
     now = datetime.now(timezone.utc)
@@ -523,6 +566,83 @@ def get_stats(request: Request, session: Session = Depends(get_session)):
         round(agreement_count / reviewed_count, 4) if reviewed_count else None
     )
 
+    # Raw agreement flatters an imbalanced verdict mix, so report the
+    # chance-corrected figure beside it rather than instead of it.
+    reviewed_pairs = session.exec(
+        select(AnalysisResult.label, AnalysisResult.human_verdict).where(
+            AnalysisResult.review_status == "reviewed",
+            AnalysisResult.human_verdict.is_not(None),
+        )
+    ).all()
+    kappa = cohens_kappa(
+        [row[0] for row in reviewed_pairs], [row[1] for row in reviewed_pairs]
+    )
+
+    review_latency = session.exec(
+        select(AnalysisResult.created_at, AnalysisResult.reviewed_at).where(
+            AnalysisResult.reviewed_at.is_not(None)
+        )
+    ).all()
+    time_to_review = latency_summary(
+        [
+            (reviewed - created).total_seconds() * 1000
+            for created, reviewed in review_latency
+            if created and reviewed
+        ]
+    )
+
+    # --- operational telemetry ----------------------------------------------
+    # These columns were added after the table already had rows, so each
+    # aggregate is taken over the rows that actually carry the field. The
+    # denominator travels with the number so a rate over 3 requests is not
+    # mistaken for a rate over 3000.
+    telemetry = session.exec(
+        select(
+            AnalysisResult.duration_ms,
+            AnalysisResult.fallback_used,
+            AnalysisResult.guardrail_violation_count,
+            AnalysisResult.hallucination_risk,
+            AnalysisResult.degraded,
+            AnalysisResult.needs_review,
+        ).where(AnalysisResult.created_at >= thirty_days_ago)
+    ).all()
+
+    instrumented = [row for row in telemetry if row[0] is not None]
+    measured_over = len(instrumented)
+
+    reliability = {
+        "fallback_rate": rate(sum(1 for row in instrumented if row[1]), measured_over),
+        "degraded_rate": rate(sum(1 for row in instrumented if row[4]), measured_over),
+        "guardrail_violation_rate": rate(
+            sum(1 for row in instrumented if (row[2] or 0) > 0), measured_over
+        ),
+        "escalation_rate": rate(
+            sum(1 for row in instrumented if row[5]), measured_over
+        ),
+        "measured_over": measured_over,
+    }
+
+    # Confidence drift: the most recent week against the week before it. Both
+    # windows come from stored predictions, so this needs no model.
+    week_ago = now - timedelta(days=7)
+    two_weeks_ago = now - timedelta(days=14)
+    recent_confidence = session.exec(
+        select(AnalysisResult.confidence).where(AnalysisResult.created_at >= week_ago)
+    ).all()
+    prior_confidence = session.exec(
+        select(AnalysisResult.confidence).where(
+            AnalysisResult.created_at >= two_weeks_ago,
+            AnalysisResult.created_at < week_ago,
+        )
+    ).all()
+    drift = psi(list(prior_confidence), list(recent_confidence))
+    if drift is not None:
+        drift["metric"] = "confidence"
+        drift["reference_window"] = "days 8-14"
+        drift["current_window"] = "days 1-7"
+
+    cache_blob = cache_stats()
+
     return {
         "total_analyses": total,
         "today": today_count,
@@ -533,11 +653,18 @@ def get_stats(request: Request, session: Session = Depends(get_session)):
         "avg_text_length": round(avg_text_length, 2) if avg_text_length else 0,
         "avg_confidence": round(avg_confidence, 4) if avg_confidence else 0,
         "daily_counts": [{"date": str(d), "count": c} for d, c in daily_rows],
-        "cache_stats": cache_stats(),
+        "cache_stats": cache_blob,
+        "cache_savings": cache_savings(cache_blob),
+        "latency_ms": latency_summary([row[0] for row in telemetry]),
+        "reliability": reliability,
+        "hallucination_risk": distribution([row[3] for row in telemetry]),
+        "drift": drift,
         "review_queue": {
             "pending": pending_review,
             "reviewed": reviewed_count,
             "agreement_rate": agreement_rate,
+            "cohens_kappa": kappa,
+            "time_to_review_ms": time_to_review,
         },
     }
 

@@ -1,0 +1,505 @@
+{
+  "_meta": {
+    "generated_by": "eval/derive_metrics.py",
+    "source": "eval/results.json",
+    "per_sample_source": "eval/predictions.csv",
+    "inference_required": false,
+    "exact": [
+      "mcc",
+      "cohens_kappa",
+      "balanced_accuracy",
+      "youdens_j",
+      "specificity_tnr",
+      "false_positive_rate",
+      "false_negative_rate",
+      "negative_predictive_value",
+      "prevalence_fake",
+      "per-threshold tp/fp/fpr/precision"
+    ],
+    "estimated": [
+      "roc_auc_estimate",
+      "average_precision_estimate"
+    ],
+    "estimate_note": "Integrated over the 19 swept thresholds rather than all 1283 points, so these are close but not exact. The measured ROC AUC in results.json is the authoritative one."
+  },
+  "derived": {
+    "mcc": 0.28998799192055597,
+    "cohens_kappa": 0.28108057626802063,
+    "balanced_accuracy": 0.6510512969517671,
+    "sensitivity_recall_fake": 0.6281895504252734,
+    "specificity_tnr": 0.6739130434782609,
+    "false_positive_rate": 0.32608695652173914,
+    "false_negative_rate": 0.3718104495747266,
+    "precision_fake": 0.775112443778111,
+    "negative_predictive_value": 0.5032467532467533,
+    "youdens_j": 0.3021025939035342,
+    "prevalence_fake": 0.6414653156664069,
+    "roc_auc_estimate": 0.6928325673913043,
+    "average_precision_estimate": 0.7814120516637736
+  },
+  "operating_points": [
+    {
+      "recall_target": 0.95,
+      "achievable": true,
+      "threshold": 0.25,
+      "recall_achieved": 0.991,
+      "fpr": 0.9603195652173913,
+      "precision": 0.64866543655654,
+      "flagged_rate": 0.98
+    },
+    {
+      "recall_target": 0.9,
+      "achievable": true,
+      "threshold": 0.3,
+      "recall_achieved": 0.939,
+      "fpr": 0.8302239130434785,
+      "precision": 0.669262146011951,
+      "flagged_rate": 0.9
+    },
+    {
+      "recall_target": 0.85,
+      "achievable": true,
+      "threshold": 0.35,
+      "recall_achieved": 0.857,
+      "fpr": 0.6394478260869564,
+      "precision": 0.7056941919462268,
+      "flagged_rate": 0.779
+    },
+    {
+      "recall_target": 0.8,
+      "achievable": true,
+      "threshold": 0.35,
+      "recall_achieved": 0.857,
+      "fpr": 0.6394478260869564,
+      "precision": 0.7056941919462268,
+      "flagged_rate": 0.779
+    },
+    {
+      "recall_target": 0.7,
+      "achievable": true,
+      "threshold": 0.4,
+      "recall_achieved": 0.785,
+      "fpr": 0.5116652173913043,
+      "precision": 0.7329698294004795,
+      "flagged_rate": 0.687
+    },
+    {
+      "recall_target": 0.6,
+      "achievable": true,
+      "threshold": 0.5,
+      "recall_achieved": 0.628,
+      "fpr": 0.3267739130434781,
+      "precision": 0.7746927273817377,
+      "flagged_rate": 0.52
+    },
+    {
+      "recall_target": 0.5,
+      "achievable": true,
+      "threshold": 0.55,
+      "recall_achieved": 0.55,
+      "fpr": 0.27387608695652177,
+      "precision": 0.7822747752029352,
+      "flagged_rate": 0.451
+    }
+  ],
+  "reconstructed_curve": [
+    {
+      "threshold": 0.05,
+      "tp": 823.0,
+      "fp": 460.0,
+      "recall_tpr": 1.0,
+      "fpr": 1.0,
+      "precision_reported": 0.641,
+      "precision_rebuilt": 0.6414653156664069,
+      "f1": 0.782,
+      "flagged_rate": 1.0
+    },
+    {
+      "threshold": 0.1,
+      "tp": 823.0,
+      "fp": 460.0,
+      "recall_tpr": 1.0,
+      "fpr": 1.0,
+      "precision_reported": 0.641,
+      "precision_rebuilt": 0.6414653156664069,
+      "f1": 0.782,
+      "flagged_rate": 1.0
+    },
+    {
+      "threshold": 0.15,
+      "tp": 823.0,
+      "fp": 460.0,
+      "recall_tpr": 1.0,
+      "fpr": 1.0,
+      "precision_reported": 0.641,
+      "precision_rebuilt": 0.6414653156664069,
+      "f1": 0.782,
+      "flagged_rate": 1.0
+    },
+    {
+      "threshold": 0.2,
+      "tp": 823.0,
+      "fp": 458.7,
+      "recall_tpr": 1.0,
+      "fpr": 0.9972108695652177,
+      "precision_reported": 0.642,
+      "precision_rebuilt": 0.6421074230894963,
+      "f1": 0.782,
+      "flagged_rate": 0.999
+    },
+    {
+      "threshold": 0.25,
+      "tp": 815.6,
+      "fp": 441.7,
+      "recall_tpr": 0.991,
+      "fpr": 0.9603195652173913,
+      "precision_reported": 0.649,
+      "precision_rebuilt": 0.64866543655654,
+      "f1": 0.785,
+      "flagged_rate": 0.98
+    },
+    {
+      "threshold": 0.3,
+      "tp": 772.8,
+      "fp": 381.9,
+      "recall_tpr": 0.939,
+      "fpr": 0.8302239130434785,
+      "precision_reported": 0.669,
+      "precision_rebuilt": 0.669262146011951,
+      "f1": 0.782,
+      "flagged_rate": 0.9
+    },
+    {
+      "threshold": 0.35,
+      "tp": 705.3,
+      "fp": 294.1,
+      "recall_tpr": 0.857,
+      "fpr": 0.6394478260869564,
+      "precision_reported": 0.706,
+      "precision_rebuilt": 0.7056941919462268,
+      "f1": 0.774,
+      "flagged_rate": 0.779
+    },
+    {
+      "threshold": 0.4,
+      "tp": 646.1,
+      "fp": 235.4,
+      "recall_tpr": 0.785,
+      "fpr": 0.5116652173913043,
+      "precision_reported": 0.733,
+      "precision_rebuilt": 0.7329698294004795,
+      "f1": 0.758,
+      "flagged_rate": 0.687
+    },
+    {
+      "threshold": 0.45,
+      "tp": 573.6,
+      "fp": 194.9,
+      "recall_tpr": 0.697,
+      "fpr": 0.42366521739130425,
+      "precision_reported": 0.746,
+      "precision_rebuilt": 0.7464128965266872,
+      "f1": 0.721,
+      "flagged_rate": 0.599
+    },
+    {
+      "threshold": 0.5,
+      "tp": 516.8,
+      "fp": 150.3,
+      "recall_tpr": 0.628,
+      "fpr": 0.3267739130434781,
+      "precision_reported": 0.775,
+      "precision_rebuilt": 0.7746927273817377,
+      "f1": 0.694,
+      "flagged_rate": 0.52
+    },
+    {
+      "threshold": 0.55,
+      "tp": 452.7,
+      "fp": 126.0,
+      "recall_tpr": 0.55,
+      "fpr": 0.27387608695652177,
+      "precision_reported": 0.784,
+      "precision_rebuilt": 0.7822747752029352,
+      "f1": 0.647,
+      "flagged_rate": 0.451
+    },
+    {
+      "threshold": 0.6,
+      "tp": 399.2,
+      "fp": 101.2,
+      "recall_tpr": 0.485,
+      "fpr": 0.22003260869565225,
+      "precision_reported": 0.796,
+      "precision_rebuilt": 0.7977196874313007,
+      "f1": 0.603,
+      "flagged_rate": 0.39
+    },
+    {
+      "threshold": 0.65,
+      "tp": 316.9,
+      "fp": 74.5,
+      "recall_tpr": 0.385,
+      "fpr": 0.16186956521739126,
+      "precision_reported": 0.811,
+      "precision_rebuilt": 0.8097185132182513,
+      "f1": 0.522,
+      "flagged_rate": 0.305
+    },
+    {
+      "threshold": 0.7,
+      "tp": 247.7,
+      "fp": 48.7,
+      "recall_tpr": 0.301,
+      "fpr": 0.10576086956521741,
+      "precision_reported": 0.835,
+      "precision_rebuilt": 0.835848744656227,
+      "f1": 0.443,
+      "flagged_rate": 0.231
+    },
+    {
+      "threshold": 0.75,
+      "tp": 172.8,
+      "fp": 28.6,
+      "recall_tpr": 0.21,
+      "fpr": 0.0621760869565218,
+      "precision_reported": 0.856,
+      "precision_rebuilt": 0.8580109317830918,
+      "f1": 0.338,
+      "flagged_rate": 0.157
+    },
+    {
+      "threshold": 0.8,
+      "tp": 114.4,
+      "fp": 15.2,
+      "recall_tpr": 0.139,
+      "fpr": 0.03301304347826085,
+      "precision_reported": 0.884,
+      "precision_rebuilt": 0.8828087017587184,
+      "f1": 0.239,
+      "flagged_rate": 0.101
+    },
+    {
+      "threshold": 0.85,
+      "tp": 55.1,
+      "fp": 7.7,
+      "recall_tpr": 0.067,
+      "fpr": 0.01679565217391304,
+      "precision_reported": 0.873,
+      "precision_rebuilt": 0.8771056357071277,
+      "f1": 0.124,
+      "flagged_rate": 0.049
+    },
+    {
+      "threshold": 0.9,
+      "tp": 12.3,
+      "fp": 0.0,
+      "recall_tpr": 0.015,
+      "fpr": 0.0,
+      "precision_reported": 1.0,
+      "precision_rebuilt": 1.0,
+      "f1": 0.029,
+      "flagged_rate": 0.009
+    },
+    {
+      "threshold": 0.95,
+      "tp": 0.0,
+      "fp": 0.0,
+      "recall_tpr": 0.0,
+      "fpr": 0.0,
+      "precision_reported": 0.0,
+      "precision_rebuilt": 0.0,
+      "f1": 0.0,
+      "flagged_rate": 0.0
+    }
+  ],
+  "self_checks": [
+    {
+      "name": "precision rebuilt vs reported (worst row)",
+      "rebuilt": 0.004105635707127742,
+      "reference": 0.0,
+      "delta": 0.004105635707127742,
+      "tolerance": 0.005,
+      "passed": true
+    },
+    {
+      "name": "FPR at threshold 0.50 vs confusion matrix",
+      "rebuilt": 0.3267739130434781,
+      "reference": 0.32608695652173914,
+      "delta": 0.0006869565217389462,
+      "tolerance": 0.01,
+      "passed": true
+    },
+    {
+      "name": "ROC AUC integrated vs measured",
+      "rebuilt": 0.6928325673913043,
+      "reference": 0.6959,
+      "delta": 0.003067432608695686,
+      "tolerance": 0.02,
+      "passed": true
+    }
+  ],
+  "per_sample": {
+    "n": 1283,
+    "accuracy": 0.6827747466874513,
+    "macro_f1": 0.5947325735262731,
+    "roc_auc_exact": 0.6983623012309155,
+    "average_precision_exact": 0.8036516383718841,
+    "brier_score": 0.20576299367937623,
+    "macro_f1_bootstrap": {
+      "point_estimate": 0.5947325735262731,
+      "ci_lower_95": 0.5657502613530019,
+      "ci_upper_95": 0.6221087480630141,
+      "rounds": 1000,
+      "seed": 42
+    },
+    "slices": {
+      "party_affiliation": [
+        {
+          "slice": "republican",
+          "n": 580,
+          "macro_f1": 0.5658609611276513,
+          "accuracy": 0.6931034482758621,
+          "fake_share": 0.6913793103448276,
+          "interpretable": true
+        },
+        {
+          "slice": "democrat",
+          "n": 410,
+          "macro_f1": 0.5929046801202233,
+          "accuracy": 0.6390243902439025,
+          "fake_share": 0.5390243902439025,
+          "interpretable": true
+        },
+        {
+          "slice": "none",
+          "n": 216,
+          "macro_f1": 0.6317190631449853,
+          "accuracy": 0.7361111111111112,
+          "fake_share": 0.7037037037037037,
+          "interpretable": true
+        },
+        {
+          "slice": "organization",
+          "n": 27,
+          "macro_f1": 0.6666666666666667,
+          "accuracy": 0.8148148148148148,
+          "fake_share": 0.7777777777777778,
+          "interpretable": false
+        },
+        {
+          "slice": "independent",
+          "n": 14,
+          "macro_f1": 0.7083333333333333,
+          "accuracy": 0.7142857142857143,
+          "fake_share": 0.5714285714285714,
+          "interpretable": false
+        },
+        {
+          "slice": "journalist",
+          "n": 9,
+          "macro_f1": 0.25,
+          "accuracy": 0.3333333333333333,
+          "fake_share": 0.3333333333333333,
+          "interpretable": false
+        },
+        {
+          "slice": "columnist",
+          "n": 7,
+          "macro_f1": 0.7083333333333333,
+          "accuracy": 0.7142857142857143,
+          "fake_share": 0.5714285714285714,
+          "interpretable": false
+        },
+        {
+          "slice": "libertarian",
+          "n": 5,
+          "macro_f1": 0.5833333333333333,
+          "accuracy": 0.6,
+          "fake_share": 0.6,
+          "interpretable": false
+        }
+      ],
+      "subject": [
+        {
+          "slice": "economy",
+          "n": 134,
+          "macro_f1": 0.6011904761904763,
+          "accuracy": 0.6567164179104478,
+          "fake_share": 0.6044776119402985,
+          "interpretable": true
+        },
+        {
+          "slice": "health-care",
+          "n": 130,
+          "macro_f1": 0.6543388929175732,
+          "accuracy": 0.7461538461538462,
+          "fake_share": 0.676923076923077,
+          "interpretable": true
+        },
+        {
+          "slice": "taxes",
+          "n": 111,
+          "macro_f1": 0.573076923076923,
+          "accuracy": 0.6936936936936937,
+          "fake_share": 0.6756756756756757,
+          "interpretable": true
+        },
+        {
+          "slice": "federal-budget",
+          "n": 96,
+          "macro_f1": 0.546218487394958,
+          "accuracy": 0.625,
+          "fake_share": 0.5833333333333334,
+          "interpretable": true
+        },
+        {
+          "slice": "jobs",
+          "n": 95,
+          "macro_f1": 0.6471428571428571,
+          "accuracy": 0.7263157894736842,
+          "fake_share": 0.6736842105263158,
+          "interpretable": true
+        },
+        {
+          "slice": "education",
+          "n": 95,
+          "macro_f1": 0.6029258098223615,
+          "accuracy": 0.6631578947368421,
+          "fake_share": 0.6526315789473685,
+          "interpretable": true
+        },
+        {
+          "slice": "state-budget",
+          "n": 94,
+          "macro_f1": 0.5664570230607966,
+          "accuracy": 0.648936170212766,
+          "fake_share": 0.6170212765957447,
+          "interpretable": true
+        },
+        {
+          "slice": "elections",
+          "n": 85,
+          "macro_f1": 0.5660805445263755,
+          "accuracy": 0.6823529411764706,
+          "fake_share": 0.6705882352941176,
+          "interpretable": true
+        }
+      ]
+    }
+  },
+  "reconciliation": {
+    "verdict": "same ranking, different probability scale",
+    "deltas": {
+      "accuracy": 0.0382,
+      "macro_f1": -0.0404,
+      "roc_auc": 0.0025
+    },
+    "published_flagged_rate_at_0.50": 0.5199,
+    "equivalent_threshold": {
+      "threshold": 0.6803,
+      "flagged_rate": 0.5199
+    },
+    "threshold_dependent_numbers_comparable": false
+  }
+}
